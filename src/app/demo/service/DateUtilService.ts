@@ -38,7 +38,40 @@ export class DateUtilsService {
     return data.getFullYear();
   }
 
+  /**
+   * Formata uma data local para o padrão ISO `YYYY-MM-DD` sem conversão para UTC,
+   * evitando deslocamentos de dia causados pelo fuso horário local.
+   *
+   * @param data Instância `Date`, string `YYYY-MM-DD` ou valor vazio.
+   * @returns String no formato `YYYY-MM-DD` ou `null` quando vazia/inválida.
+   */
+  formatarDataIsoLocal(data: Date | string | null | undefined): string | null {
+    if (!data) {
+      return null;
+    }
 
+    if (typeof data === 'string') {
+      const trimmed = data.trim();
+      if (!trimmed) {
+        return null;
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        return trimmed;
+      }
+      const parsed = new Date(trimmed);
+      if (isNaN(parsed.getTime())) {
+        return null;
+      }
+      return this.formatarDataIsoLocal(parsed);
+    }
 
+    if (isNaN(data.getTime())) {
+      return null;
+    }
 
+    const ano = data.getFullYear();
+    const mes = (data.getMonth() + 1).toString().padStart(2, '0');
+    const dia = data.getDate().toString().padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
 }

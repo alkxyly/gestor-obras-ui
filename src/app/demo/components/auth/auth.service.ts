@@ -59,8 +59,8 @@ export class AuthService {
   }
 
 
-  temPermissao(role: string) {
-    return this.jwtPayload?.roles.includes(role);
+  temPermissao(role: string): boolean {
+    return Boolean(this.jwtPayload?.roles?.includes(role));
   }
 
   temQualquerPermissao(roles: string[]): boolean {

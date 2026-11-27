@@ -1,0 +1,38 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card">
+      <div class="flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3 mb-4 pb-3 border-bottom-1 surface-border">
+        <div>
+          <h2 class="text-900 font-bold text-2xl m-0 flex align-items-center gap-2">
+            <i class="pi pi-wrench text-primary text-2xl"></i>
+            Equipamentos
+          </h2>
+          <p class="text-500 m-0 mt-1">Gerencie os equipamentos cadastrados e seus certificados de calibração</p>
+        </div>
+
+        <p-button
+          label="Novo Equipamento"
+          icon="pi pi-plus"
+          styleClass="p-button-primary border-round-lg font-bold shadow-2 w-full sm:w-auto"
+          (onClick)="irParaCadastro()">
+        </p-button>
+      </div>
+
+      <div class="p-4 surface-50 border-1 surface-border border-round-lg text-center">
+        <i class="pi pi-wrench text-4xl text-primary mb-3 block"></i>
+        <h3 class="text-900 font-semibold text-lg m-0 mb-2">Módulo de Equipamentos pronto para uso</h3>
+        <p class="text-600 m-0 mb-4">
+          A listagem paginada de equipamentos será habilitada na próxima etapa do módulo. Você já pode cadastrar novos equipamentos clicando abaixo.
+        </p>
+        <p-button
+          label="Cadastrar Equipamento"
+          icon="pi pi-plus-circle"
+          severity="primary"
+          styleClass="border-round-lg font-bold w-full sm:w-auto"
+          (onClick)="irParaCadastro()">
+        </p-button>
+      </div>
+    </div>
+  </div>
+</div>
+

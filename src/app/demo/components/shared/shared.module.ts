@@ -15,6 +15,8 @@ import { CardValorComponent } from './card-valor/card-valor.component';
 import { CardModule } from 'primeng/card';
 import { CidadeEstadoComponent } from './cidade-estado/cidade-estado.component';
 import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
+import { UploadPdfComponent } from './upload-pdf/upload-pdf.component';
 
 
 @NgModule({
@@ -25,9 +27,9 @@ import { DropdownModule } from 'primeng/dropdown';
     FormatarPlacaPipe,
     ConfirmarPagamentoDialogComponent,
     CardValorComponent,
-    CardValorComponent,
     CidadeEstadoComponent,
-    CpfCnpjPipe
+    CpfCnpjPipe,
+    UploadPdfComponent
   ],
   imports: [
     CommonModule,
@@ -38,7 +40,8 @@ import { DropdownModule } from 'primeng/dropdown';
     DropdownModule,
     ButtonModule,
     CalendarModule,
-    CardModule
+    CardModule,
+    TooltipModule
   ],
   exports: [
     HeaderPaginaComponent,
@@ -47,9 +50,9 @@ import { DropdownModule } from 'primeng/dropdown';
     FormatarPlacaPipe,
     ConfirmarPagamentoDialogComponent,
     CardValorComponent,
-    CardValorComponent,
     CidadeEstadoComponent,
-    CpfCnpjPipe
+    CpfCnpjPipe,
+    UploadPdfComponent
   ]
 })
 export class SharedModule { }

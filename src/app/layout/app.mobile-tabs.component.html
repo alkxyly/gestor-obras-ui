@@ -1,0 +1,25 @@
+<nav class="mobile-tabs-bar" aria-label="Navegação principal mobile">
+  <ng-container *ngFor="let tab of tabs; trackBy: trackByTabId">
+    <a
+      *ngIf="tab.routerLink"
+      class="mobile-tab-item"
+      [routerLink]="tab.routerLink"
+      routerLinkActive="mobile-tab-item--active"
+      [routerLinkActiveOptions]="{ exact: !!tab.exact }"
+      [attr.aria-label]="tab.label">
+      <i [class]="tab.icon + ' mobile-tab-icon'" aria-hidden="true"></i>
+      <span class="mobile-tab-label">{{ tab.label }}</span>
+    </a>
+
+    <button
+      *ngIf="tab.action === 'menu'"
+      type="button"
+      class="mobile-tab-item mobile-tab-button"
+      [attr.aria-label]="tab.label"
+      (click)="abrirMenu($event)">
+      <i [class]="tab.icon + ' mobile-tab-icon'" aria-hidden="true"></i>
+      <span class="mobile-tab-label">{{ tab.label }}</span>
+    </button>
+  </ng-container>
+</nav>
+

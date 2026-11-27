@@ -534,6 +534,7 @@ export enum Role {
     CONSULTAR_CONTRATO = 'ROLE_CONSULTAR_CONTRATO',
     EDITAR_OCORRENCIA = 'ROLE_EDITAR_OCORRENCIA',
     EDITAR_USUARIO = 'ROLE_EDITAR_USUARIO',
+    GERENCIAR_EQUIPAMENTO = 'ROLE_GERENCIAR_EQUIPAMENTO',
 }
 
 export class ItemSolicitacaoCompraDTO {
@@ -594,4 +595,25 @@ export class EquipeDTO {
     nomeEquipe: string;
     usuarioId: string;
 }
+
+export interface CadastrarEquipamentoDTO {
+    nome: string;
+    numeroSerie: string;
+    dataValidade?: string | null;
+    dataUltimoCertificado?: string | null;
+    certificado?: string | null;
+    responsavelId: string;
+}
+
+export interface EquipamentoDTO {
+    id: string;
+    nome: string;
+    numeroSerie: string;
+    dataValidade?: string | null;
+    dataUltimoCertificado?: string | null;
+    certificado?: string | null;
+    responsavelId: string;
+    nomeResponsavel?: string;
+}
+
 
