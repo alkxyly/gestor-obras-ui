@@ -15,7 +15,9 @@ import { CardValorComponent } from './card-valor/card-valor.component';
 import { CardModule } from 'primeng/card';
 import { CidadeEstadoComponent } from './cidade-estado/cidade-estado.component';
 import { DropdownModule } from 'primeng/dropdown';
+import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
+import { StatusValidadeComponent } from './status-validade/status-validade.component';
 import { UploadPdfComponent } from './upload-pdf/upload-pdf.component';
 
 
@@ -29,7 +31,8 @@ import { UploadPdfComponent } from './upload-pdf/upload-pdf.component';
     CardValorComponent,
     CidadeEstadoComponent,
     CpfCnpjPipe,
-    UploadPdfComponent
+    UploadPdfComponent,
+    StatusValidadeComponent
   ],
   imports: [
     CommonModule,
@@ -41,6 +44,7 @@ import { UploadPdfComponent } from './upload-pdf/upload-pdf.component';
     ButtonModule,
     CalendarModule,
     CardModule,
+    TagModule,
     TooltipModule
   ],
   exports: [
@@ -52,7 +56,8 @@ import { UploadPdfComponent } from './upload-pdf/upload-pdf.component';
     CardValorComponent,
     CidadeEstadoComponent,
     CpfCnpjPipe,
-    UploadPdfComponent
+    UploadPdfComponent,
+    StatusValidadeComponent
   ]
 })
 export class SharedModule { }

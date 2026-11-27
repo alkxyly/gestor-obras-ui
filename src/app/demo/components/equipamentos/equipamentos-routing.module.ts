@@ -8,13 +8,21 @@ import { ListarEquipamentosComponent } from './listar-equipamentos/listar-equipa
 const routes: Routes = [
   {
     path: '',
-    component: ListarEquipamentosComponent
-
+    component: ListarEquipamentosComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [Role.GERENCIAR_EQUIPAMENTO] }
   },
   {
     path: 'novo',
-    component: CadastrarEquipamentoComponent
-
+    component: CadastrarEquipamentoComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [Role.GERENCIAR_EQUIPAMENTO] }
+  },
+  {
+    path: 'editar/:id',
+    component: CadastrarEquipamentoComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [Role.GERENCIAR_EQUIPAMENTO] }
   }
 ];
 
@@ -23,4 +31,3 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 export class EquipamentosRoutingModule { }
-

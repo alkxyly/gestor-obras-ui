@@ -41,7 +41,7 @@ describe('CadastrarEquipamentoComponent', () => {
   ];
 
   const mockEquipamentoCriado: EquipamentoDTO = {
-    id: 'eq-100',
+    id: 100,
     nome: 'Torquímetro Digital 200Nm',
     numeroSerie: 'TRQ-2026-0001',
     responsavelId: 'c2a8f7b0-6f7a-4b6b-9f1a-0d3c2e1b4a5f',

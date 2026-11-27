@@ -36,5 +36,27 @@ describe('DateUtilsService', () => {
       expect(service.formatarDataIsoLocal(new Date('invalid'))).toBeNull();
     });
   });
+
+  describe('parseDataIsoLocal e formatarDataIsoBr', () => {
+    it('deve converter YYYY-MM-DD para Date local sem recuo de fuso UTC-3', () => {
+      const data = service.parseDataIsoLocal('2027-11-26');
+      expect(data).not.toBeNull();
+      expect(data?.getFullYear()).toBe(2027);
+      expect(data?.getMonth()).toBe(10);
+      expect(data?.getDate()).toBe(26);
+    });
+
+    it('deve formatar YYYY-MM-DD para dd/MM/yyyy corretamente', () => {
+      expect(service.formatarDataIsoBr('2027-11-26')).toBe('26/11/2027');
+      expect(service.formatarDataIsoBr('2026-01-05')).toBe('05/01/2026');
+    });
+
+    it('deve retornar "-" para datas nulas, vazias ou inválidas', () => {
+      expect(service.formatarDataIsoBr(null)).toBe('-');
+      expect(service.formatarDataIsoBr(undefined)).toBe('-');
+      expect(service.formatarDataIsoBr('')).toBe('-');
+      expect(service.formatarDataIsoBr('2026-02-31')).toBe('-');
+    });
+  });
 });
 

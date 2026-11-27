@@ -596,6 +596,24 @@ export class EquipeDTO {
     usuarioId: string;
 }
 
+export interface Pagination<T> {
+    currentPage: number;
+    perPage: number;
+    total: number;
+    itens: T[];
+}
+
+export type DirecaoOrdenacao = 'ASC' | 'DESC';
+
+export interface EquipamentoFiltroDTO {
+    pagina: number;
+    porPagina: number;
+    search?: string;
+    responsavelId?: string;
+    ordenacao?: string;
+    direcao?: DirecaoOrdenacao;
+}
+
 export interface CadastrarEquipamentoDTO {
     nome: string;
     numeroSerie: string;
@@ -606,14 +624,15 @@ export interface CadastrarEquipamentoDTO {
 }
 
 export interface EquipamentoDTO {
-    id: string;
+    id: number;
     nome: string;
     numeroSerie: string;
     dataValidade?: string | null;
     dataUltimoCertificado?: string | null;
     certificado?: string | null;
+    certificadoUrl?: string | null;
     responsavelId: string;
-    nomeResponsavel?: string;
+    responsavelNome?: string;
 }
 
 
