@@ -17,6 +17,7 @@ import { AppFooterComponent } from './app.footer.component';
 import { AppConfigModule } from './config/config.module';
 import { AppSidebarComponent } from "./app.sidebar.component";
 import { AppLayoutComponent } from "./app.layout.component";
+import { AppMobileTabsComponent } from './app.mobile-tabs.component';
 import { OverlayModule } from 'primeng/overlay';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
@@ -35,6 +36,7 @@ import { DividerModule } from 'primeng/divider';
         AppMenuComponent,
         AppSidebarComponent,
         AppLayoutComponent,
+        AppMobileTabsComponent,
     ],
     imports: [
         BrowserModule,

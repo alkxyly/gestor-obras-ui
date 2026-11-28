@@ -534,6 +534,7 @@ export enum Role {
     CONSULTAR_CONTRATO = 'ROLE_CONSULTAR_CONTRATO',
     EDITAR_OCORRENCIA = 'ROLE_EDITAR_OCORRENCIA',
     EDITAR_USUARIO = 'ROLE_EDITAR_USUARIO',
+    GERENCIAR_EQUIPAMENTO = 'ROLE_GERENCIAR_EQUIPAMENTO',
 }
 
 export class ItemSolicitacaoCompraDTO {
@@ -594,4 +595,44 @@ export class EquipeDTO {
     nomeEquipe: string;
     usuarioId: string;
 }
+
+export interface Pagination<T> {
+    currentPage: number;
+    perPage: number;
+    total: number;
+    itens: T[];
+}
+
+export type DirecaoOrdenacao = 'ASC' | 'DESC';
+
+export interface EquipamentoFiltroDTO {
+    pagina: number;
+    porPagina: number;
+    search?: string;
+    responsavelId?: string;
+    ordenacao?: string;
+    direcao?: DirecaoOrdenacao;
+}
+
+export interface CadastrarEquipamentoDTO {
+    nome: string;
+    numeroSerie: string;
+    dataValidade?: string | null;
+    dataUltimoCertificado?: string | null;
+    certificado?: string | null;
+    responsavelId: string;
+}
+
+export interface EquipamentoDTO {
+    id: number;
+    nome: string;
+    numeroSerie: string;
+    dataValidade?: string | null;
+    dataUltimoCertificado?: string | null;
+    certificado?: string | null;
+    certificadoUrl?: string | null;
+    responsavelId: string;
+    responsavelNome?: string;
+}
+
 
