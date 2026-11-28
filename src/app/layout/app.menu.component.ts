@@ -75,6 +75,14 @@ export class AppMenuComponent implements OnInit {
                 ]
             },
             {
+                label: 'Equipamentos',
+                visible: this.authService.temPermissao(Role.GERENCIAR_EQUIPAMENTO),
+                items: [
+                    { label: 'Cadastrar Equipamento', icon: 'pi pi-fw pi-plus-circle', routerLink: ['/equipamentos/novo'] },
+                    { label: 'Listar Equipamentos', icon: 'pi pi-fw pi-wrench', routerLink: ['/equipamentos'] }
+                ]
+            },
+            {
                 label: 'Solicitação de Compra',
                 visible: this.authService.temPermissao(Role.EDITAR_CONTRATO),
                 items: [

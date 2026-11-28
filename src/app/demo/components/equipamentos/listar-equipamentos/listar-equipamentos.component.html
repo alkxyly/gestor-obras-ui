@@ -1,0 +1,279 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card">
+      <!-- Cabeçalho da Página (Padrão Unificado Sakai) -->
+      <div class="flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3 mb-4 pb-3 border-bottom-1 surface-border">
+        <div>
+          <h2 class="text-900 font-bold text-2xl m-0 flex align-items-center gap-2">
+            <i class="pi pi-wrench text-primary text-2xl"></i>
+            Equipamentos
+          </h2>
+          <p class="text-500 m-0 mt-1">
+            Consulte, filtre e gerencie os equipamentos cadastrados e a validade de seus certificados
+          </p>
+        </div>
+
+        <p-button
+          type="button"
+          label="Novo Equipamento"
+          icon="pi pi-plus"
+          styleClass="p-button-primary border-round-lg font-bold shadow-2 w-full sm:w-auto"
+          (onClick)="irParaCadastro()">
+        </p-button>
+      </div>
+
+      <!-- Barra de Filtros Mobile First -->
+      <form
+        [formGroup]="filtroForm"
+        (ngSubmit)="aplicarFiltros()"
+        class="p-fluid p-formgrid grid align-items-end p-3 surface-50 border-1 surface-border border-round-lg mb-4"
+        novalidate>
+        <div class="field col-12 md:col-5 mb-3 md:mb-0">
+          <label for="filtroSearch" class="block text-900 text-sm font-semibold mb-2">
+            Buscar equipamento
+          </label>
+          <span class="p-input-icon-left w-full">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              id="filtroSearch"
+              type="text"
+              formControlName="search"
+              placeholder="Nome ou número de série..."
+              class="w-full" />
+          </span>
+        </div>
+
+        <div class="field col-12 md:col-4 mb-3 md:mb-0">
+          <label for="filtroResponsavel" class="block text-900 text-sm font-semibold mb-2">
+            Encarregado Responsável
+          </label>
+          <ng-container *ngIf="encarregados$ | async as encarregados">
+            <p-dropdown
+              inputId="filtroResponsavel"
+              formControlName="responsavelId"
+              [options]="encarregados"
+              optionLabel="nome"
+              optionValue="id"
+              [filter]="true"
+              filterBy="nome"
+              [showClear]="true"
+              appendTo="body"
+              placeholder="Todos os encarregados"
+              emptyMessage="Nenhum encarregado encontrado"
+              emptyFilterMessage="Nenhum encarregado corresponde à busca"
+              styleClass="w-full">
+            </p-dropdown>
+          </ng-container>
+        </div>
+
+        <div class="field col-12 md:col-3 mb-0 flex flex-column sm:flex-row gap-2">
+          <p-button
+            type="submit"
+            label="Buscar"
+            icon="pi pi-search"
+            styleClass="p-button-primary border-round-lg font-bold w-full">
+          </p-button>
+          <p-button
+            type="button"
+            label="Limpar"
+            icon="pi pi-filter-slash"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="!possuiFiltrosAtivos"
+            styleClass="border-round-lg w-full"
+            (onClick)="limparFiltros()">
+          </p-button>
+        </div>
+      </form>
+
+      <!-- Estado de Erro com Retry -->
+      <div
+        *ngIf="erroCarregar"
+        class="p-4 mb-4 surface-50 border-1 border-red-200 border-round-lg flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3"
+        role="alert">
+        <div class="flex align-items-center gap-3">
+          <i class="pi pi-exclamation-circle text-red-500 text-2xl"></i>
+          <div>
+            <p class="text-900 font-semibold m-0">Não foi possível carregar os equipamentos.</p>
+            <small class="text-600">Verifique sua conexão e tente novamente.</small>
+          </div>
+        </div>
+        <p-button
+          type="button"
+          label="Tentar novamente"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [outlined]="true"
+          styleClass="border-round-lg w-full sm:w-auto"
+          (onClick)="tentarNovamente()">
+        </p-button>
+      </div>
+
+      <!-- Tabela Paginada Server-Side (Mobile First: responsiveLayout="stack") -->
+      <p-table
+        [value]="equipamentos"
+        dataKey="id"
+        responsiveLayout="stack"
+        breakpoint="960px"
+        styleClass="p-datatable-striped equipamentos-table"
+        [lazy]="true"
+        [paginator]="true"
+        [first]="first"
+        [rows]="porPagina"
+        [rowsPerPageOptions]="opcoesPorPagina"
+        [totalRecords]="totalRegistros"
+        [loading]="carregando"
+        [rowHover]="true"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} equipamentos"
+        (onLazyLoad)="carregarEquipamentos($event)">
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Equipamento</th>
+            <th>Nº de Série</th>
+            <th>Responsável</th>
+            <th>Último Certificado</th>
+            <th>Validade</th>
+            <th>Status</th>
+            <th class="text-center" style="width: 11rem">Ações</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-equipamento>
+          <tr>
+            <td>
+              <span class="p-column-title">Equipamento</span>
+              <span class="font-semibold text-900">{{ equipamento.nome }}</span>
+            </td>
+            <td>
+              <span class="p-column-title">Nº de Série</span>
+              <span class="text-700">{{ equipamento.numeroSerie }}</span>
+            </td>
+            <td>
+              <span class="p-column-title">Responsável</span>
+              <span class="text-700">{{ equipamento.responsavelNome || '-' }}</span>
+            </td>
+            <td>
+              <span class="p-column-title">Último Certificado</span>
+              <span>{{ formatarData(equipamento.dataUltimoCertificado) }}</span>
+            </td>
+            <td>
+              <span class="p-column-title">Validade</span>
+              <span>{{ formatarData(equipamento.dataValidade) }}</span>
+            </td>
+            <td>
+              <span class="p-column-title">Status</span>
+              <app-status-validade [dataValidade]="equipamento.dataValidade"></app-status-validade>
+            </td>
+            <td>
+              <span class="p-column-title">Ações</span>
+              <div class="flex gap-1 action-buttons-group justify-content-end lg:justify-content-center">
+                <p-button
+                  *ngIf="equipamento.certificadoUrl"
+                  type="button"
+                  icon="pi pi-file-pdf"
+                  severity="help"
+                  [rounded]="true"
+                  [text]="true"
+                  aria-label="Abrir certificado PDF em nova aba"
+                  pTooltip="Abrir certificado PDF (nova aba)"
+                  tooltipPosition="top"
+                  (onClick)="abrirCertificado(equipamento)">
+                </p-button>
+
+                <p-button
+                  *ngIf="equipamento.certificadoUrl"
+                  type="button"
+                  icon="pi pi-download"
+                  severity="help"
+                  [rounded]="true"
+                  [text]="true"
+                  aria-label="Baixar certificado PDF"
+                  pTooltip="Baixar certificado PDF"
+                  tooltipPosition="top"
+                  (onClick)="baixarCertificado(equipamento)">
+                </p-button>
+
+                <p-button
+                  *ngIf="!equipamento.certificadoUrl"
+                  type="button"
+                  icon="pi pi-file-pdf"
+                  severity="secondary"
+                  [rounded]="true"
+                  [text]="true"
+                  [disabled]="true"
+                  aria-label="Sem certificado anexado"
+                  pTooltip="Sem certificado anexado"
+                  tooltipPosition="top">
+                </p-button>
+
+                <p-button
+                  type="button"
+                  icon="pi pi-pencil"
+                  severity="info"
+                  [rounded]="true"
+                  [text]="true"
+                  aria-label="Atualizar equipamento"
+                  pTooltip="Atualizar equipamento"
+                  tooltipPosition="top"
+                  (onClick)="atualizarEquipamento(equipamento)">
+                </p-button>
+
+                <p-button
+                  type="button"
+                  icon="pi pi-trash"
+                  severity="danger"
+                  [rounded]="true"
+                  [text]="true"
+                  [disabled]="excluindoId === equipamento.id"
+                  aria-label="Excluir equipamento"
+                  pTooltip="Excluir equipamento"
+                  tooltipPosition="top"
+                  (onClick)="confirmarExclusao(equipamento)">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center p-5">
+              <div class="flex flex-column align-items-center gap-2">
+                <i class="pi pi-wrench text-4xl text-400"></i>
+                <p class="text-900 font-semibold m-0">
+                  {{ possuiFiltrosAtivos ? 'Nenhum equipamento encontrado para os filtros informados.' : 'Nenhum equipamento cadastrado ainda.' }}
+                </p>
+                <p class="text-500 m-0 mb-2">
+                  {{ possuiFiltrosAtivos ? 'Tente ajustar ou limpar os filtros de busca.' : 'Comece cadastrando o primeiro equipamento da equipe.' }}
+                </p>
+                <p-button
+                  *ngIf="possuiFiltrosAtivos"
+                  type="button"
+                  label="Limpar filtros"
+                  icon="pi pi-filter-slash"
+                  severity="secondary"
+                  [outlined]="true"
+                  styleClass="border-round-lg"
+                  (onClick)="limparFiltros()">
+                </p-button>
+                <p-button
+                  *ngIf="!possuiFiltrosAtivos"
+                  type="button"
+                  label="Cadastrar Equipamento"
+                  icon="pi pi-plus"
+                  styleClass="p-button-primary border-round-lg font-bold"
+                  (onClick)="irParaCadastro()">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<p-confirmDialog [style]="{ width: '90vw', maxWidth: '460px' }"></p-confirmDialog>

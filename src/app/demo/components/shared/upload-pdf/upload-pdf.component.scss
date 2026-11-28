@@ -1,0 +1,24 @@
+.upload-pdf-native-input {
+  display: none;
+}
+
+.upload-pdf-dropzone {
+  &:hover:not(.upload-pdf-dropzone--disabled) {
+    border-color: var(--primary-color) !important;
+  }
+
+  &--error {
+    border-color: var(--red-500) !important;
+  }
+
+  &--disabled {
+    opacity: 0.65;
+    pointer-events: none;
+  }
+}
+
+.upload-pdf-icon {
+  width: 3rem;
+  height: 3rem;
+}
+

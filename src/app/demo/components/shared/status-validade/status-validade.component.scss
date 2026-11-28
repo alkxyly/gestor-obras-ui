@@ -1,0 +1,16 @@
+:host {
+  display: inline-flex;
+
+  ::ng-deep {
+    .status-validade-tag {
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .status-validade-tag--neutro.p-tag {
+      background-color: var(--surface-200);
+      color: var(--text-color-secondary);
+    }
+  }
+}
+

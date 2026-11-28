@@ -1,0 +1,13 @@
+/* Estilos Mobile First do cadastro de equipamentos */
+:host {
+  display: block;
+
+  ::ng-deep {
+    .p-button,
+    .p-inputtext,
+    .p-dropdown {
+      min-height: 2.75rem;
+    }
+  }
+}
+

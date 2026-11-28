@@ -1,0 +1,155 @@
+<div class="upload-pdf-wrapper">
+  <label [attr.for]="inputId" class="block text-900 text-base font-semibold mb-2">
+    {{ label }}
+  </label>
+
+  <input
+    #fileInput
+    [id]="inputId"
+    type="file"
+    accept="application/pdf,.pdf"
+    class="upload-pdf-native-input"
+    [disabled]="disabled"
+    (change)="onFileChange($event)" />
+
+  <div
+    class="upload-pdf-dropzone p-3 surface-50 border-1 surface-border border-round-lg transition-all"
+    [class.upload-pdf-dropzone--error]="!!errorMessage"
+    [class.upload-pdf-dropzone--disabled]="disabled">
+
+    <!-- Estado 1: Novo PDF selecionado localmente -->
+    <ng-container *ngIf="selectedFile; else semNovoArquivoTpl">
+      <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3">
+        <div class="flex align-items-center gap-3 overflow-hidden w-full sm:w-auto">
+          <span class="upload-pdf-icon flex align-items-center justify-content-center border-round-lg bg-red-50 text-red-600 flex-shrink-0">
+            <i class="pi pi-file-pdf text-2xl"></i>
+          </span>
+          <div class="overflow-hidden">
+            <p class="text-900 font-semibold m-0 white-space-nowrap overflow-hidden text-overflow-ellipsis" [title]="selectedFile.name">
+              {{ selectedFile.name }}
+            </p>
+            <small class="text-500 block mt-1">
+              Novo PDF • {{ formatarTamanho(selectedFile.size) }}
+            </small>
+          </div>
+        </div>
+
+        <div class="flex align-items-center gap-2 w-full sm:w-auto justify-content-end">
+          <p-button
+            type="button"
+            label="Substituir"
+            icon="pi pi-refresh"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="disabled"
+            styleClass="p-button-sm border-round-lg flex-1 sm:flex-none"
+            (onClick)="abrirSeletor()">
+          </p-button>
+          <p-button
+            type="button"
+            icon="pi pi-trash"
+            severity="danger"
+            [outlined]="true"
+            [rounded]="true"
+            [disabled]="disabled"
+            aria-label="Remover novo certificado selecionado"
+            pTooltip="Remover arquivo selecionado"
+            tooltipPosition="top"
+            (onClick)="removerArquivo()">
+          </p-button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Estado 2 ou 3: Certificado existente no servidor ou nenhum certificado -->
+    <ng-template #semNovoArquivoTpl>
+      <ng-container *ngIf="existingFileName; else vazioTpl">
+        <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3">
+          <div class="flex align-items-center gap-3 overflow-hidden w-full sm:w-auto">
+            <span class="upload-pdf-icon flex align-items-center justify-content-center border-round-lg bg-red-50 text-red-600 flex-shrink-0">
+              <i class="pi pi-file-pdf text-2xl"></i>
+            </span>
+            <div class="overflow-hidden">
+              <p class="text-900 font-semibold m-0 white-space-nowrap overflow-hidden text-overflow-ellipsis" [title]="existingFileName">
+                {{ existingFileName }}
+              </p>
+              <small class="text-500 block mt-1">
+                Certificado atual anexado • {{ hint }}
+              </small>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap align-items-center gap-2 w-full sm:w-auto justify-content-end">
+            <p-button
+              *ngIf="existingFileUrl"
+              type="button"
+              label="Visualizar"
+              icon="pi pi-external-link"
+              severity="help"
+              [outlined]="true"
+              [disabled]="disabled"
+              aria-label="Visualizar certificado PDF atual em nova aba"
+              pTooltip="Abrir certificado atual (nova aba)"
+              tooltipPosition="top"
+              styleClass="p-button-sm border-round-lg flex-1 sm:flex-none"
+              (onClick)="visualizarArquivoExistente()">
+            </p-button>
+
+            <p-button
+              type="button"
+              label="Substituir PDF"
+              icon="pi pi-refresh"
+              severity="secondary"
+              [outlined]="true"
+              [disabled]="disabled"
+              styleClass="p-button-sm border-round-lg flex-1 sm:flex-none"
+              (onClick)="abrirSeletor()">
+            </p-button>
+
+            <p-button
+              type="button"
+              icon="pi pi-trash"
+              severity="danger"
+              [outlined]="true"
+              [rounded]="true"
+              [disabled]="disabled"
+              aria-label="Remover certificado atual"
+              pTooltip="Remover certificado atual"
+              tooltipPosition="top"
+              (onClick)="removerArquivoExistente()">
+            </p-button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #vazioTpl>
+        <div class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-3">
+          <div class="flex align-items-center gap-3">
+            <span class="upload-pdf-icon flex align-items-center justify-content-center border-round-lg surface-200 text-primary flex-shrink-0">
+              <i class="pi pi-file-pdf text-2xl"></i>
+            </span>
+            <div>
+              <p class="text-900 font-medium m-0">Nenhum certificado selecionado</p>
+              <small class="text-500 block mt-1">{{ hint }}</small>
+            </div>
+          </div>
+
+          <p-button
+            type="button"
+            label="Selecionar PDF"
+            icon="pi pi-upload"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="disabled"
+            styleClass="w-full sm:w-auto border-round-lg"
+            (onClick)="abrirSeletor()">
+          </p-button>
+        </div>
+      </ng-template>
+    </ng-template>
+  </div>
+
+  <small *ngIf="errorMessage" class="p-error block mt-2" role="alert">
+    {{ errorMessage }}
+  </small>
+</div>

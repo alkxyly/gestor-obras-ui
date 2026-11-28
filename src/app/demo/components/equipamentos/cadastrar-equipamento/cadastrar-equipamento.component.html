@@ -1,0 +1,271 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card">
+      <!-- Cabeçalho da Página (Padrão Unificado Sakai) -->
+      <div class="flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3 mb-4 pb-3 border-bottom-1 surface-border">
+        <div>
+          <h2 class="text-900 font-bold text-2xl m-0 flex align-items-center gap-2">
+            <i [class]="(modoEdicao ? 'pi pi-pencil' : 'pi pi-wrench') + ' text-primary text-2xl'"></i>
+            {{ modoEdicao ? 'Atualizar Equipamento' : 'Cadastrar Equipamento' }}
+          </h2>
+          <p class="text-500 m-0 mt-1">
+            {{
+              modoEdicao
+                ? 'Atualize os dados do equipamento, encarregado responsável ou gerencie o certificado PDF'
+                : 'Registre um novo equipamento, vincule o encarregado responsável e anexe o certificado PDF se houver'
+            }}
+          </p>
+        </div>
+
+        <p-button
+          type="button"
+          label="Listar Equipamentos"
+          icon="pi pi-list"
+          severity="secondary"
+          [outlined]="true"
+          routerLink="/equipamentos"
+          styleClass="border-round-lg font-bold shadow-2 w-full sm:w-auto">
+        </p-button>
+      </div>
+
+      <!-- Estado de Carregamento na Edição -->
+      <div *ngIf="carregandoEquipamento" class="p-4 surface-50 border-1 surface-border border-round-lg flex align-items-center gap-3 mb-4">
+        <i class="pi pi-spin pi-spinner text-primary text-2xl"></i>
+        <span class="text-700 font-medium">Carregando dados do equipamento...</span>
+      </div>
+
+      <!-- Estado de Erro na Carga por ID -->
+      <div
+        *ngIf="erroCarregarEquipamento"
+        class="p-4 surface-50 border-1 border-red-200 border-round-lg flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3 mb-4"
+        role="alert">
+        <div class="flex align-items-center gap-3">
+          <i class="pi pi-exclamation-circle text-red-500 text-2xl"></i>
+          <div>
+            <p class="text-900 font-semibold m-0">Não foi possível carregar os dados do equipamento.</p>
+            <small class="text-600">Verifique se o equipamento ainda existe ou tente novamente.</small>
+          </div>
+        </div>
+        <div class="flex flex-column sm:flex-row gap-2 w-full sm:w-auto">
+          <p-button
+            *ngIf="equipamentoId !== null"
+            type="button"
+            label="Tentar novamente"
+            icon="pi pi-refresh"
+            severity="secondary"
+            [outlined]="true"
+            styleClass="border-round-lg w-full sm:w-auto"
+            (onClick)="recarregarEquipamento()">
+          </p-button>
+          <p-button
+            type="button"
+            label="Voltar"
+            icon="pi pi-arrow-left"
+            styleClass="p-button-primary border-round-lg w-full sm:w-auto"
+            (onClick)="voltar()">
+          </p-button>
+        </div>
+      </div>
+
+      <form *ngIf="!carregandoEquipamento && !erroCarregarEquipamento" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <h5 class="text-900 font-bold text-lg mb-3">Dados do Equipamento</h5>
+
+        <div class="p-fluid p-formgrid grid">
+          <!-- Nome (Obrigatório) -->
+          <div class="field col-12 md:col-6">
+            <label for="nome" class="block text-900 text-base font-semibold mb-2">
+              Nome do Equipamento <span class="text-red-500">*</span>
+            </label>
+            <input
+              pInputText
+              id="nome"
+              type="text"
+              formControlName="nome"
+              placeholder="Ex: Torquímetro Digital 200Nm"
+              [class.ng-invalid]="campoInvalido('nome')"
+              [class.ng-dirty]="campoInvalido('nome')" />
+            <small *ngIf="campoInvalido('nome')" class="p-error block mt-1" role="alert">
+              Informe o nome do equipamento.
+            </small>
+          </div>
+
+          <!-- Número de Série (Obrigatório) -->
+          <div class="field col-12 md:col-6">
+            <label for="numeroSerie" class="block text-900 text-base font-semibold mb-2">
+              Número de Série <span class="text-red-500">*</span>
+            </label>
+            <input
+              pInputText
+              id="numeroSerie"
+              type="text"
+              formControlName="numeroSerie"
+              placeholder="Ex: TRQ-2026-0001"
+              [class.ng-invalid]="campoInvalido('numeroSerie')"
+              [class.ng-dirty]="campoInvalido('numeroSerie')" />
+            <small *ngIf="campoInvalido('numeroSerie')" class="p-error block mt-1" role="alert">
+              Informe o número de série.
+            </small>
+          </div>
+
+          <!-- Responsável — Apenas Encarregados (Obrigatório) -->
+          <div class="field col-12">
+            <label for="responsavelId" class="block text-900 text-base font-semibold mb-2">
+              Encarregado Responsável <span class="text-red-500">*</span>
+            </label>
+
+            <ng-container *ngIf="encarregados$ | async as encarregados">
+              <p-dropdown
+                inputId="responsavelId"
+                formControlName="responsavelId"
+                [options]="encarregados"
+                optionLabel="nome"
+                optionValue="id"
+                [filter]="true"
+                filterBy="nome"
+                [showClear]="true"
+                appendTo="body"
+                [placeholder]="carregandoEncarregados ? 'Carregando encarregados...' : 'Selecione o encarregado responsável'"
+                emptyMessage="Nenhum encarregado encontrado"
+                emptyFilterMessage="Nenhum encarregado corresponde à busca"
+                styleClass="w-full"
+                [ngClass]="{ 'ng-invalid ng-dirty': campoInvalido('responsavelId') }">
+              </p-dropdown>
+            </ng-container>
+
+            <small *ngIf="campoInvalido('responsavelId')" class="p-error block mt-1" role="alert">
+              Selecione o encarregado responsável.
+            </small>
+
+            <div *ngIf="erroCarregarEncarregados" class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-2 mt-2 p-2 surface-100 border-round-lg">
+              <small class="text-red-600 font-medium" role="alert">
+                Não foi possível carregar a lista de encarregados.
+              </small>
+              <p-button
+                type="button"
+                label="Tentar novamente"
+                icon="pi pi-refresh"
+                severity="secondary"
+                [outlined]="true"
+                styleClass="p-button-sm w-full sm:w-auto"
+                (onClick)="recarregarEncarregados()">
+              </p-button>
+            </div>
+          </div>
+        </div>
+
+        <p-divider></p-divider>
+
+        <div class="mb-3">
+          <h5 class="text-900 font-bold text-lg m-0">Certificado de Calibração (Opcional)</h5>
+          <p class="text-500 text-sm m-0 mt-1">
+            Preencha as datas e anexe o PDF apenas se o equipamento possuir certificado.
+          </p>
+        </div>
+
+        <div class="p-fluid p-formgrid grid">
+          <!-- Data do Último Certificado (Opcional) -->
+          <div class="field col-12 md:col-6">
+            <label for="dataUltimoCertificado" class="block text-900 text-base font-semibold mb-2">
+              Data do Último Certificado
+            </label>
+            <p-calendar
+              inputId="dataUltimoCertificado"
+              formControlName="dataUltimoCertificado"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              [showClear]="true"
+              appendTo="body"
+              placeholder="dd/mm/aaaa"
+              styleClass="w-full">
+            </p-calendar>
+          </div>
+
+          <!-- Data de Validade (Opcional) -->
+          <div class="field col-12 md:col-6">
+            <label for="dataValidade" class="block text-900 text-base font-semibold mb-2">
+              Data de Validade
+            </label>
+            <p-calendar
+              inputId="dataValidade"
+              formControlName="dataValidade"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              [showClear]="true"
+              appendTo="body"
+              placeholder="dd/mm/aaaa"
+              styleClass="w-full"
+              [ngClass]="{ 'ng-invalid ng-dirty': form.hasError('dataValidadeAnterior') && (form.controls.dataValidade.touched || form.controls.dataValidade.dirty) }">
+            </p-calendar>
+            <small
+              *ngIf="form.hasError('dataValidadeAnterior') && (form.controls.dataValidade.touched || form.controls.dataValidade.dirty)"
+              class="p-error block mt-1"
+              role="alert">
+              A data de validade deve ser igual ou posterior à data do último certificado.
+            </small>
+          </div>
+
+          <!-- Upload de Certificado PDF Reutilizável (Opcional, máx. 5 MB) -->
+          <div class="field col-12">
+            <app-upload-pdf
+              inputId="certificadoPdf"
+              label="Certificado em PDF (Opcional)"
+              hint="Formato aceito: PDF. Tamanho máximo: 5 MB."
+              [disabled]="salvando"
+              [existingFileName]="certificadoExibicaoNome"
+              [existingFileUrl]="certificadoExibicaoUrl"
+              (fileSelected)="onArquivoSelecionado($event)"
+              (validationError)="onErroValidacaoArquivo($event)"
+              (existingFileRemoved)="onCertificadoExistenteRemovido()">
+            </app-upload-pdf>
+
+            <!-- Aviso quando o certificado salvo foi marcado para remoção -->
+            <div
+              *ngIf="modoEdicao && certificadoRemovido && certificadoAtualNome && !arquivoCertificado"
+              class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-2 mt-2 p-3 surface-100 border-1 border-yellow-300 border-round-lg"
+              role="status">
+              <div class="flex align-items-center gap-2">
+                <i class="pi pi-info-circle text-yellow-700"></i>
+                <small class="text-800 font-medium">
+                  O certificado atual ({{ certificadoAtualNome }}) será removido ao salvar. As datas permanecem editáveis.
+                </small>
+              </div>
+              <p-button
+                type="button"
+                label="Desfazer"
+                icon="pi pi-undo"
+                severity="secondary"
+                [outlined]="true"
+                [disabled]="salvando"
+                styleClass="p-button-sm w-full sm:w-auto"
+                (onClick)="desfazerRemocaoCertificado()">
+              </p-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rodapé de Ação Responsivo (Padrão Constituição) -->
+        <div class="col-12 mt-5 pt-4 border-top-1 surface-border flex flex-column-reverse sm:flex-row justify-content-between align-items-center gap-3 px-0">
+          <p-button
+            type="button"
+            label="Voltar"
+            icon="pi pi-arrow-left"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="salvando"
+            styleClass="w-full sm:w-auto border-round-lg"
+            (onClick)="voltar()">
+          </p-button>
+
+          <p-button
+            type="submit"
+            [label]="labelBotaoSalvar"
+            icon="pi pi-check"
+            [loading]="salvando"
+            [disabled]="salvando"
+            styleClass="p-button-primary border-round-lg font-bold shadow-2 w-full sm:w-auto">
+          </p-button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
