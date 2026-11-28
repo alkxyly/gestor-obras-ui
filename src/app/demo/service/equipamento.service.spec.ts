@@ -174,6 +174,95 @@ describe('EquipamentoService', () => {
     });
   });
 
+  describe('buscarPorId', () => {
+    it('deve buscar equipamento por id via GET /api/v1/equipamentos/{id}', () => {
+      const mockEquipamento: EquipamentoDTO = {
+        id: 1,
+        nome: 'Torquímetro Digital 200Nm',
+        numeroSerie: 'TRQ-2026-0001',
+        dataValidade: '2027-11-26',
+        dataUltimoCertificado: '2026-11-26',
+        certificado: '550e8400-e29b-41d4-a716-446655440000.pdf',
+        certificadoUrl: 'http://localhost:4566/bucket/550e8400-e29b-41d4-a716-446655440000.pdf',
+        responsavelId: 'c2a8f7b0-6f7a-4b6b-9f1a-0d3c2e1b4a5f',
+        responsavelNome: 'João da Silva'
+      };
+
+      let resultado: EquipamentoDTO | undefined;
+      service.buscarPorId(1).subscribe(res => {
+        resultado = res;
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/api/v1/equipamentos/1`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockEquipamento);
+      expect(resultado).toEqual(mockEquipamento);
+    });
+
+    it('deve propagar erro 404 em buscarPorId()', () => {
+      let statusErro = 0;
+      service.buscarPorId(999).subscribe({
+        next: () => fail('Deveria falhar'),
+        error: err => {
+          statusErro = err.status;
+        }
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/api/v1/equipamentos/999`);
+      req.flush({ detail: 'Equipamento não encontrado' }, { status: 404, statusText: 'Not Found' });
+      expect(statusErro).toBe(404);
+    });
+  });
+
+  describe('atualizar', () => {
+    it('deve atualizar equipamento via PUT /api/v1/equipamentos/{id}', () => {
+      const payload: CadastrarEquipamentoDTO = {
+        nome: 'Torquímetro Atualizado',
+        numeroSerie: 'TRQ-2026-0001',
+        dataValidade: '2028-11-26',
+        dataUltimoCertificado: '2027-11-26',
+        certificado: 'novo-uuid.pdf',
+        responsavelId: 'c2a8f7b0-6f7a-4b6b-9f1a-0d3c2e1b4a5f'
+      };
+      const mockResponse: EquipamentoDTO = {
+        id: 1,
+        ...payload
+      };
+
+      let resultado: EquipamentoDTO | undefined;
+      service.atualizar(1, payload).subscribe(res => {
+        resultado = res;
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/api/v1/equipamentos/1`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual(payload);
+      req.flush(mockResponse);
+      expect(resultado).toEqual(mockResponse);
+    });
+
+    it('deve propagar erro HTTP em atualizar()', () => {
+      const payload: CadastrarEquipamentoDTO = {
+        nome: 'Torquímetro',
+        numeroSerie: 'DUP-01',
+        responsavelId: 'c2a8f7b0-6f7a-4b6b-9f1a-0d3c2e1b4a5f',
+        certificado: null
+      };
+
+      let statusErro = 0;
+      service.atualizar(1, payload).subscribe({
+        next: () => fail('Deveria falhar'),
+        error: err => {
+          statusErro = err.status;
+        }
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/api/v1/equipamentos/1`);
+      req.flush({ detail: 'Conflito' }, { status: 409, statusText: 'Conflict' });
+      expect(statusErro).toBe(409);
+    });
+  });
+
   describe('excluir', () => {
     it('deve excluir equipamento via DELETE /api/v1/equipamentos/{id}', () => {
       let concluiu = false;

@@ -55,6 +55,18 @@ export class EquipamentoService {
   }
 
   /**
+   * Busca os dados completos de um equipamento pelo identificador (`GET /api/v1/equipamentos/{id}`).
+   *
+   * @param id Identificador numérico do equipamento.
+   * @returns Observable com `EquipamentoDTO`.
+   */
+  buscarPorId(id: number): Observable<EquipamentoDTO> {
+    return this.http.get<EquipamentoDTO>(`${this.url}/${id}`).pipe(
+      catchError((error: HttpErrorResponse) => throwError(() => error))
+    );
+  }
+
+  /**
    * Cadastra um novo equipamento na API (`POST /api/v1/equipamentos`).
    *
    * @param dto Payload de cadastro do equipamento (certificado e datas opcionais).
@@ -62,6 +74,19 @@ export class EquipamentoService {
    */
   cadastrar(dto: CadastrarEquipamentoDTO): Observable<EquipamentoDTO> {
     return this.http.post<EquipamentoDTO>(this.url, dto).pipe(
+      catchError((error: HttpErrorResponse) => throwError(() => error))
+    );
+  }
+
+  /**
+   * Atualiza um equipamento existente (`PUT /api/v1/equipamentos/{id}`).
+   *
+   * @param id Identificador numérico do equipamento.
+   * @param dto Payload atualizado (certificado: `remoteFileName` mantido, novo `remoteFileName` ou `null`).
+   * @returns Observable com o `EquipamentoDTO` atualizado (`200 OK`).
+   */
+  atualizar(id: number, dto: CadastrarEquipamentoDTO): Observable<EquipamentoDTO> {
+    return this.http.put<EquipamentoDTO>(`${this.url}/${id}`, dto).pipe(
       catchError((error: HttpErrorResponse) => throwError(() => error))
     );
   }

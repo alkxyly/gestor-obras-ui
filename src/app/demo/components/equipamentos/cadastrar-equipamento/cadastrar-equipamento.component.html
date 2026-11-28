@@ -5,11 +5,15 @@
       <div class="flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3 mb-4 pb-3 border-bottom-1 surface-border">
         <div>
           <h2 class="text-900 font-bold text-2xl m-0 flex align-items-center gap-2">
-            <i class="pi pi-wrench text-primary text-2xl"></i>
-            Cadastrar Equipamento
+            <i [class]="(modoEdicao ? 'pi pi-pencil' : 'pi pi-wrench') + ' text-primary text-2xl'"></i>
+            {{ modoEdicao ? 'Atualizar Equipamento' : 'Cadastrar Equipamento' }}
           </h2>
           <p class="text-500 m-0 mt-1">
-            Registre um novo equipamento, vincule o encarregado responsável e anexe o certificado PDF se houver
+            {{
+              modoEdicao
+                ? 'Atualize os dados do equipamento, encarregado responsável ou gerencie o certificado PDF'
+                : 'Registre um novo equipamento, vincule o encarregado responsável e anexe o certificado PDF se houver'
+            }}
           </p>
         </div>
 
@@ -24,7 +28,46 @@
         </p-button>
       </div>
 
-      <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <!-- Estado de Carregamento na Edição -->
+      <div *ngIf="carregandoEquipamento" class="p-4 surface-50 border-1 surface-border border-round-lg flex align-items-center gap-3 mb-4">
+        <i class="pi pi-spin pi-spinner text-primary text-2xl"></i>
+        <span class="text-700 font-medium">Carregando dados do equipamento...</span>
+      </div>
+
+      <!-- Estado de Erro na Carga por ID -->
+      <div
+        *ngIf="erroCarregarEquipamento"
+        class="p-4 surface-50 border-1 border-red-200 border-round-lg flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-center gap-3 mb-4"
+        role="alert">
+        <div class="flex align-items-center gap-3">
+          <i class="pi pi-exclamation-circle text-red-500 text-2xl"></i>
+          <div>
+            <p class="text-900 font-semibold m-0">Não foi possível carregar os dados do equipamento.</p>
+            <small class="text-600">Verifique se o equipamento ainda existe ou tente novamente.</small>
+          </div>
+        </div>
+        <div class="flex flex-column sm:flex-row gap-2 w-full sm:w-auto">
+          <p-button
+            *ngIf="equipamentoId !== null"
+            type="button"
+            label="Tentar novamente"
+            icon="pi pi-refresh"
+            severity="secondary"
+            [outlined]="true"
+            styleClass="border-round-lg w-full sm:w-auto"
+            (onClick)="recarregarEquipamento()">
+          </p-button>
+          <p-button
+            type="button"
+            label="Voltar"
+            icon="pi pi-arrow-left"
+            styleClass="p-button-primary border-round-lg w-full sm:w-auto"
+            (onClick)="voltar()">
+          </p-button>
+        </div>
+      </div>
+
+      <form *ngIf="!carregandoEquipamento && !erroCarregarEquipamento" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
         <h5 class="text-900 font-bold text-lg mb-3">Dados do Equipamento</h5>
 
         <div class="p-fluid p-formgrid grid">
@@ -168,9 +211,35 @@
               label="Certificado em PDF (Opcional)"
               hint="Formato aceito: PDF. Tamanho máximo: 5 MB."
               [disabled]="salvando"
+              [existingFileName]="certificadoExibicaoNome"
+              [existingFileUrl]="certificadoExibicaoUrl"
               (fileSelected)="onArquivoSelecionado($event)"
-              (validationError)="onErroValidacaoArquivo($event)">
+              (validationError)="onErroValidacaoArquivo($event)"
+              (existingFileRemoved)="onCertificadoExistenteRemovido()">
             </app-upload-pdf>
+
+            <!-- Aviso quando o certificado salvo foi marcado para remoção -->
+            <div
+              *ngIf="modoEdicao && certificadoRemovido && certificadoAtualNome && !arquivoCertificado"
+              class="flex flex-column sm:flex-row align-items-start sm:align-items-center justify-content-between gap-2 mt-2 p-3 surface-100 border-1 border-yellow-300 border-round-lg"
+              role="status">
+              <div class="flex align-items-center gap-2">
+                <i class="pi pi-info-circle text-yellow-700"></i>
+                <small class="text-800 font-medium">
+                  O certificado atual ({{ certificadoAtualNome }}) será removido ao salvar. As datas permanecem editáveis.
+                </small>
+              </div>
+              <p-button
+                type="button"
+                label="Desfazer"
+                icon="pi pi-undo"
+                severity="secondary"
+                [outlined]="true"
+                [disabled]="salvando"
+                styleClass="p-button-sm w-full sm:w-auto"
+                (onClick)="desfazerRemocaoCertificado()">
+              </p-button>
+            </div>
           </div>
         </div>
 
@@ -200,4 +269,3 @@
     </div>
   </div>
 </div>
-

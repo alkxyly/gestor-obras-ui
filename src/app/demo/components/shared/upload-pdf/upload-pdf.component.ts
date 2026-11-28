@@ -16,9 +16,11 @@ export class UploadPdfComponent {
   @Input() maxSizeBytes: number = DEFAULT_MAX_PDF_SIZE_BYTES;
   @Input() disabled: boolean = false;
   @Input() existingFileName: string | null = null;
+  @Input() existingFileUrl: string | null = null;
 
   @Output() fileSelected = new EventEmitter<File | null>();
   @Output() validationError = new EventEmitter<string>();
+  @Output() existingFileRemoved = new EventEmitter<void>();
 
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
@@ -63,7 +65,7 @@ export class UploadPdfComponent {
   }
 
   /**
-   * Remove o arquivo PDF selecionado e notifica o componente pai.
+   * Remove o novo arquivo PDF selecionado localmente e notifica o componente pai.
    */
   removerArquivo(): void {
     if (this.disabled) {
@@ -73,6 +75,28 @@ export class UploadPdfComponent {
     this.errorMessage = null;
     this.limparInputNativo();
     this.fileSelected.emit(null);
+  }
+
+  /**
+   * Abre o certificado PDF atualmente salvo no servidor em uma nova aba segura (`noopener,noreferrer`).
+   */
+  visualizarArquivoExistente(): void {
+    if (!this.existingFileUrl) {
+      return;
+    }
+    window.open(this.existingFileUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  /**
+   * Solicita a remoção do certificado atualmente salvo no servidor.
+   */
+  removerArquivoExistente(): void {
+    if (this.disabled) {
+      return;
+    }
+    this.errorMessage = null;
+    this.limparInputNativo();
+    this.existingFileRemoved.emit();
   }
 
   /**
@@ -116,4 +140,3 @@ export class UploadPdfComponent {
     }
   }
 }
-

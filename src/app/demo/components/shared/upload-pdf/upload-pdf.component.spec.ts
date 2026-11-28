@@ -102,5 +102,32 @@ describe('UploadPdfComponent', () => {
     expect(component.selectedFile).toBe(segundo);
     expect(emitSpy).toHaveBeenCalledWith(segundo);
   });
+
+  it('deve abrir existingFileUrl em nova aba com noopener,noreferrer ao visualizar certificado existente', () => {
+    const openSpy = spyOn(window, 'open');
+    component.existingFileName = '550e8400.pdf';
+    component.existingFileUrl = 'http://localhost:4566/bucket/550e8400.pdf';
+
+    component.visualizarArquivoExistente();
+
+    expect(openSpy).toHaveBeenCalledWith(
+      'http://localhost:4566/bucket/550e8400.pdf',
+      '_blank',
+      'noopener,noreferrer'
+    );
+  });
+
+  it('deve emitir existingFileRemoved ao remover certificado existente quando habilitado', () => {
+    const removedSpy = spyOn(component.existingFileRemoved, 'emit');
+    component.existingFileName = '550e8400.pdf';
+
+    component.disabled = true;
+    component.removerArquivoExistente();
+    expect(removedSpy).not.toHaveBeenCalled();
+
+    component.disabled = false;
+    component.removerArquivoExistente();
+    expect(removedSpy).toHaveBeenCalledTimes(1);
+  });
 });
 
