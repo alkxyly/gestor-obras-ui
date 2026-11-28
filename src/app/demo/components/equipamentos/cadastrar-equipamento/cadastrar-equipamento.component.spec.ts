@@ -27,6 +27,7 @@ describe('CadastrarEquipamentoComponent', () => {
   let usuarioServiceSpy: jasmine.SpyObj<UsuarioService>;
   let messageServiceSpy: jasmine.SpyObj<MessageService>;
   let router: Router;
+  let navigateSpy: jasmine.Spy;
 
   const mockEncarregados: UsuarioDTO[] = [
     {
@@ -70,7 +71,7 @@ describe('CadastrarEquipamentoComponent', () => {
       imports: [
         ReactiveFormsModule,
         NoopAnimationsModule,
-        RouterTestingModule,
+        RouterTestingModule.withRoutes([{ path: 'equipamentos', children: [] }]),
         SharedModule,
         ButtonModule,
         CalendarModule,
@@ -97,6 +98,7 @@ describe('CadastrarEquipamentoComponent', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
+    navigateSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
     fixture = TestBed.createComponent(CadastrarEquipamentoComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -144,7 +146,6 @@ describe('CadastrarEquipamentoComponent', () => {
     });
 
     it('deve cadastrar equipamento diretamente sem PDF (sem chamar UploadService) e redirecionar para /equipamentos', () => {
-      const navigateSpy = spyOn(router, 'navigate');
       equipamentoServiceSpy.cadastrar.and.returnValue(of(mockEquipamentoExistente));
 
       component.form.patchValue({
@@ -171,7 +172,6 @@ describe('CadastrarEquipamentoComponent', () => {
     });
 
     it('deve executar upload em 2 etapas com PDF e enviar remoteFileName no POST /api/v1/equipamentos', () => {
-      const navigateSpy = spyOn(router, 'navigate');
       const arquivo = new File(['%PDF-1.4'], 'certificado-calibracao.pdf', { type: 'application/pdf' });
       const uploadResp: UploadResponseDTO = {
         uploadSignedUrl: 'https://s3.amazonaws.com/bucket/550e8400.pdf?sig=ok',
@@ -315,7 +315,6 @@ describe('CadastrarEquipamentoComponent', () => {
     });
 
     it('Cenário 1 — Manter certificado: deve chamar PUT reenviando remoteFileName (nunca certificadoUrl) e sem upload', () => {
-      const navigateSpy = spyOn(router, 'navigate');
       equipamentoServiceSpy.atualizar.and.returnValue(of(mockEquipamentoExistente));
 
       component.form.controls.nome.setValue('Torquímetro Digital 300Nm');
@@ -338,7 +337,6 @@ describe('CadastrarEquipamentoComponent', () => {
     });
 
     it('Cenário 2 — Substituir certificado: deve fazer upload em 2 etapas e chamar PUT com novo remoteFileName', () => {
-      const navigateSpy = spyOn(router, 'navigate');
       const novoPdf = new File(['%PDF-1.7'], 'novo-certificado.pdf', { type: 'application/pdf' });
       const uploadResp: UploadResponseDTO = {
         uploadSignedUrl: 'http://localhost:4566/bucket/novo-uuid.pdf?sig=ok',
@@ -385,7 +383,6 @@ describe('CadastrarEquipamentoComponent', () => {
     });
 
     it('Cenário 3 — Remover certificado: deve enviar certificado=null sem upload e manter datas editáveis', () => {
-      const navigateSpy = spyOn(router, 'navigate');
       equipamentoServiceSpy.atualizar.and.returnValue(of({ ...mockEquipamentoExistente, certificado: null }));
 
       component.onCertificadoExistenteRemovido();

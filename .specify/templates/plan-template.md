@@ -35,7 +35,7 @@ Valide cada item contra `.specify/memory/constitution.md`:
 - [ ] **Padrão Visual Sakai/PrimeNG**: Page Header, Form Footer, `<p-table>`, `.action-buttons-group` com `pTooltip`, cards para `FormArray`.
 - [ ] **Mobile First & Navegação por Tabs**: Layout projetado Mobile First (PrimeFlex) e integrado à navegação por tabs na versão mobile.
 - [ ] **Lazy Loading & Guard**: Rotas registradas com `loadChildren` e protegidas por `AuthGuard`/roles quando aplicável.
-- [ ] **Testes Unitários**: Cobertura prevista para serviços, mappers e lógica de componentes.
+- [ ] **Testes Unitários (Criação e Verificação Obrigatória)**: Criação/atualização de `*.spec.ts` para todos os novos serviços/componentes e verificação obrigatória da suíte completa ao concluir a feature.
 
 ---
 

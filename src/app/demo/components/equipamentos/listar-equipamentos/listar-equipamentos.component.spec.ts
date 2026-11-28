@@ -22,7 +22,8 @@ describe('ListarEquipamentosComponent', () => {
   let fixture: ComponentFixture<ListarEquipamentosComponent>;
   let equipamentoServiceSpy: jasmine.SpyObj<EquipamentoService>;
   let usuarioServiceSpy: jasmine.SpyObj<UsuarioService>;
-  let confirmationServiceSpy: jasmine.SpyObj<ConfirmationService>;
+  let confirmationService: ConfirmationService;
+  let confirmSpy: jasmine.Spy;
   let messageServiceSpy: jasmine.SpyObj<MessageService>;
   let routerSpy: jasmine.SpyObj<Router>;
 
@@ -60,7 +61,6 @@ describe('ListarEquipamentosComponent', () => {
   beforeEach(async () => {
     equipamentoServiceSpy = jasmine.createSpyObj<EquipamentoService>('EquipamentoService', ['listar', 'excluir']);
     usuarioServiceSpy = jasmine.createSpyObj<UsuarioService>('UsuarioService', ['listarEncarregado']);
-    confirmationServiceSpy = jasmine.createSpyObj<ConfirmationService>('ConfirmationService', ['confirm']);
     messageServiceSpy = jasmine.createSpyObj<MessageService>('MessageService', ['add']);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
@@ -82,13 +82,16 @@ describe('ListarEquipamentosComponent', () => {
       ],
       providers: [
         DateUtilsService,
+        ConfirmationService,
         { provide: EquipamentoService, useValue: equipamentoServiceSpy },
         { provide: UsuarioService, useValue: usuarioServiceSpy },
-        { provide: ConfirmationService, useValue: confirmationServiceSpy },
         { provide: MessageService, useValue: messageServiceSpy },
         { provide: Router, useValue: routerSpy }
       ]
     }).compileComponents();
+
+    confirmationService = TestBed.inject(ConfirmationService);
+    confirmSpy = spyOn(confirmationService, 'confirm');
 
     fixture = TestBed.createComponent(ListarEquipamentosComponent);
     component = fixture.componentInstance;
@@ -212,9 +215,9 @@ describe('ListarEquipamentosComponent', () => {
     component.equipamentos = [mockEquipamento];
     equipamentoServiceSpy.listar.calls.reset();
 
-    confirmationServiceSpy.confirm.and.callFake((config: Confirmation) => {
+    confirmSpy.and.callFake((config: Confirmation) => {
       config.accept?.();
-      return confirmationServiceSpy;
+      return confirmationService;
     });
 
     component.confirmarExclusao(mockEquipamento);
@@ -230,11 +233,11 @@ describe('ListarEquipamentosComponent', () => {
   });
 
   it('não deve chamar excluir se usuário cancelar o diálogo de confirmação', () => {
-    confirmationServiceSpy.confirm.and.callFake(() => confirmationServiceSpy);
+    confirmSpy.and.callFake(() => confirmationService);
 
     component.confirmarExclusao(mockEquipamento);
 
-    expect(confirmationServiceSpy.confirm).toHaveBeenCalledTimes(1);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(equipamentoServiceSpy.excluir).not.toHaveBeenCalled();
   });
 });

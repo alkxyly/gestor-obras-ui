@@ -28,5 +28,5 @@
 - [ ] CHK015 `FormArray` / listas dinâmicas usam cards padronizados com badges e botão circular de remoção?
 
 ## Verificação e Entrega
-- [ ] CHK016 Testes unitários (`*.spec.ts`) foram criados/atualizados e passam em `ChromeHeadlessCI`?
+- [ ] CHK016 Testes unitários (`*.spec.ts`) foram criados/atualizados **e efetivamente executados e verificados** em `ChromeHeadlessCI` com 100% de aprovação e sem erros de console/runtime?
 - [ ] CHK017 `npm run build` executa sem erros e dentro dos budgets do `angular.json`?

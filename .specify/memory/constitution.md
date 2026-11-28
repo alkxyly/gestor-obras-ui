@@ -1,7 +1,7 @@
 # Constituição do Projeto — Gestor de Obras UI (`gestor-obras-ui`)
 
-> **Versão**: 1.2.0  
-> **Última atualização**: 2026-11-26  
+> **Versão**: 1.3.0  
+> **Última atualização**: 2026-11-28  
 > **Escopo**: Princípios arquiteturais, padrões visuais, convenções de código e critérios de qualidade não negociáveis para todas as especificações, planos e implementações neste repositório.
 
 ---
@@ -109,9 +109,10 @@ Toda tela nova ou refatorada deve manter consistência absoluta com o template S
 Antes de considerar qualquer tarefa ou feature concluída:
 
 1. **Build de Produção**: `npm run build` deve concluir sem erros e respeitando os budgets definidos em `angular.json` (`initial` <= 5mb, `anyComponentStyle` <= 8kb).
-2. **Testes Unitários**:
-   - Todo novo serviço, mapper, pipe ou lógica relevante de componente deve possuir testes Jasmine/Karma (`*.spec.ts`).
-   - Comando de validação CI: `npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI --code-coverage`.
+2. **Criação e Verificação Obrigatória de Testes Unitários a Cada Feature (Não Negociável)**:
+   - **Toda implementação de feature DEVE criar ou atualizar testes unitários (`*.spec.ts`)** cobrindo novos serviços, componentes, pipes, mappers, validadores e fluxos críticos (sucesso, validações e erros).
+   - **Sempre executar e verificar os testes ao final de cada implementação de feature** antes de considerá-la concluída, garantindo **100% de aprovação**, ausência de regressões nos testes existentes e ausência de erros de console/runtime (ex.: `NG0303`, `NG04002`, mocks incompletos de serviços PrimeNG como `ConfirmationService`).
+   - Comando oficial de validação (idêntico ao CI em `.gitlab-ci.yml`): `npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI --code-coverage`.
 3. **Padronização e Manutenibilidade**:
    - Sem uso de `any`, sem assinaturas RxJS vazadas, sem código morto ou `console.log` de depuração.
    - Compatível com análise do SonarQube (`sonar-project.properties`).
@@ -127,6 +128,7 @@ Antes de considerar qualquer tarefa ou feature concluída:
 - Alterações nesta constituição devem incrementar a versão no cabeçalho e registrar o motivo da mudança.
 
 ### Histórico de Versões
+- **1.3.0 (2026-11-28)**: Reforçada a obrigatoriedade de **criar testes unitários e sempre verificá-los a cada implementação de feature** (100% de aprovação e zero erros de runtime/console).
 - **1.2.0 (2026-11-26)**: Adicionada diretriz priorizando a criação de **componentes reutilizáveis** para código/padrões muito reutilizados no front-end.
 - **1.1.0 (2026-11-26)**: Adicionada diretriz de front-end **Mobile First** e **navegação por tabs** na versão mobile.
 - **1.0.0 (2026-11-26)**: Versão inicial baseada na arquitetura e padrões do `gestor-obras-ui`.
